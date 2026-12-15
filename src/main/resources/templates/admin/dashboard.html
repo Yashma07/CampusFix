@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Analytics Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('adm-dash')}"></aside>
+    <div class="workspace-main">
+        <header th:replace="~{fragments/layout :: topbar('Administrator Analytics Dashboard')}"></header>
+        <div class="content-area">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Complaints</div>
+                    <div class="kpi-value" th:text="${metrics.totalComplaints}">0</div>
+                    <div class="kpi-sub">All logged tickets</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Pending Complaints</div>
+                    <div class="kpi-value" th:text="${metrics.pendingComplaints}">0</div>
+                    <div class="kpi-sub">Submitted / Assigned / Active</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Resolved Complaints</div>
+                    <div class="kpi-value" th:text="${metrics.resolvedComplaints}">0</div>
+                    <div class="kpi-sub">Verified resolutions</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">High / Critical Open</div>
+                    <div class="kpi-value" style="color:var(--rose-600);" th:text="${metrics.highPriorityOpen}">0</div>
+                    <div class="kpi-sub">Needs priority attention</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Avg Resolution Time</div>
+                    <div class="kpi-value" th:text="${metrics.avgResolutionHours} + 'h'">0h</div>
+                    <div class="kpi-sub">Mean turnaround</div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:1.5rem;">
+                <div class="card">
+                    <h3 style="margin-bottom:1rem;">Complaints by Category</h3>
+                    <div class="chart-bars">
+                        <div th:each="pt : ${metrics.byCategory}" class="chart-row">
+                            <span th:text="${pt.label}">Category</span>
+                            <div class="chart-track">
+                                <div class="chart-fill"
+                                     th:style="'width:' + (${metrics.totalComplaints > 0 ? (pt.count * 100 / metrics.totalComplaints) : 0}) + '%'"></div>
+                            </div>
+                            <strong style="text-align:right;" th:text="${pt.count}">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom:1rem;">Complaints by Building</h3>
+                    <div class="chart-bars">
+                        <div th:each="pt : ${metrics.byBuilding}" class="chart-row">
+                            <span th:text="${pt.label}">Building</span>
+                            <div class="chart-track">
+                                <div class="chart-fill"
+                                     th:style="'width:' + (${metrics.totalComplaints > 0 ? (pt.count * 100 / metrics.totalComplaints) : 0}) + '%'"></div>
+                            </div>
+                            <strong style="text-align:right;" th:text="${pt.count}">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom:1.5rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                    <h3 style="margin:0;">Recent Complaint Activity</h3>
+                    <a th:href="@{/admin/complaints}" class="btn btn-outline btn-sm">Manage &amp; Assign &rarr;</a>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Ticket</th><th>Issue</th><th>Student</th><th>Building</th><th>Priority</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr th:each="c : ${recentComplaints}">
+                                <td><a th:href="@{'/complaints/' + ${c.id}}" th:text="${c.ticketCode}">CF</a></td>
+                                <td th:text="${c.title}">Title</td>
+                                <td th:text="${c.student.user.fullName}">Student</td>
+                                <td th:text="${c.building} + ' • ' + ${c.roomNumber}">Loc</td>
+                                <td><span class="badge" th:classappend="'prio-' + ${#strings.toLowerCase(c.priority.name())}" th:text="${c.priority.displayName}">Prio</span></td>
+                                <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(c.status.name())}" th:text="${c.status.displayName}">Stat</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom:1rem;">Campus Building Load Map</h3>
+                <div class="campus-map-grid">
+                    <div th:each="b : ${mapBuildings}" class="building-tile" th:classappend="${b.urgentCount > 0} ? 'urgent'">
+                        <strong th:text="${b.buildingName}">Block</strong>
+                        <div style="font-size:0.84rem;color:var(--slate-600);margin-top:0.3rem;">
+                            Open: <strong th:text="${b.openCount}">0</strong> &bull; Urgent: <strong th:text="${b.urgentCount}">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

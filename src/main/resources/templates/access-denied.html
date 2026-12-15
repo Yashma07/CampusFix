@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access Denied')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: publicHeader}"></header>
+<div class="container" style="padding:4rem 1.25rem;max-width:600px;text-align:center;">
+    <div class="card">
+        <h1>Access Denied (403)</h1>
+        <p>You do not have permission to access this resource with your current role.</p>
+        <a th:href="@{/}" class="btn btn-primary">Back to Home</a>
+    </div>
+</div>
+</body>
+</html>

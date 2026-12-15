@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Complaints')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('stu-list')}"></aside>
+    <div class="workspace-main">
+        <header th:replace="~{fragments/layout :: topbar('My Submitted Complaints')}"></header>
+        <div class="content-area">
+            <div class="card" style="margin-bottom:1.25rem;">
+                <form th:action="@{/student/complaints}" method="get" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end;">
+                    <div style="flex:1;min-width:200px;">
+                        <label class="form-label">Search</label>
+                        <input class="form-control" type="text" name="q" th:value="${q}" placeholder="Ticket code, title, building...">
+                    </div>
+                    <div>
+                        <label class="form-label">Status</label>
+                        <select class="form-control" name="status">
+                            <option value="">All Statuses</option>
+                            <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.displayName}"
+                                    th:selected="${selectedStatus == s}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Sort</label>
+                        <select class="form-control" name="sort">
+                            <option value="newest" th:selected="${selectedSort == 'newest'}">Newest First</option>
+                            <option value="priority" th:selected="${selectedSort == 'priority'}">Highest Priority</option>
+                            <option value="oldest" th:selected="${selectedSort == 'oldest'}">Oldest First</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:href="@{/student/complaints}" class="btn btn-outline">Reset</a>
+                </form>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Ticket</th><th>Issue Title</th><th>Category</th><th>Location</th><th>Priority</th><th>Status</th><th>Date</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(complaints)}"><td colspan="8" style="text-align:center;">No complaints found.</td></tr>
+                        <tr th:each="c : ${complaints}">
+                            <td><code th:text="${c.ticketCode}">CF</code></td>
+                            <td><strong th:text="${c.title}">Title</strong></td>
+                            <td th:text="${c.category.name}">Cat</td>
+                            <td th:text="${c.building} + ' • ' + ${c.roomNumber}">Loc</td>
+                            <td><span class="badge" th:classappend="'prio-' + ${#strings.toLowerCase(c.priority.name())}" th:text="${c.priority.displayName}">Prio</span></td>
+                            <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(c.status.name())}" th:text="${c.status.displayName}">Stat</span></td>
+                            <td th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy')}">Date</td>
+                            <td><a th:href="@{'/complaints/' + ${c.id}}" class="btn btn-outline btn-sm">Track</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

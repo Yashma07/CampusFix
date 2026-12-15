@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Technical Insights')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('adm-insights')}"></aside>
+    <div class="workspace-main">
+        <header th:replace="~{fragments/layout :: topbar('Technical Insights (Academic Concepts Demo)')}"></header>
+        <div class="content-area">
+
+            <div class="alert alert-info">
+                <strong>Educational Transparency Notice:</strong>
+                The interactive simulations below execute in Java memory over live CampusFix complaint records for college project demonstration.
+                In production persistence, Spring Data JPA delegates queries to MySQL InnoDB's native B+Tree indexes and ACID transaction manager — these demos explain the underlying CS concepts without replacing the database engine.
+            </div>
+
+            <div class="card" style="margin-bottom:1.25rem;">
+                <form th:action="@{/admin/technical-insights}" method="get" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end;">
+                    <div style="min-width:220px;">
+                        <label class="form-label">Target Ticket Key (Search &amp; Hash)</label>
+                        <select class="form-control" name="ticket">
+                            <option th:each="r : ${insights.dataset}" th:value="${r.ticketCode}"
+                                    th:text="${r.ticketCode} + ' – ' + ${r.title}"
+                                    th:selected="${r.ticketCode == insights.targetTicket}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">QuickSort Field</label>
+                        <select class="form-control" name="sortField">
+                            <option value="priorityScore" th:selected="${sortField == 'priorityScore'}">Priority Score (Desc)</option>
+                            <option value="ticketCode" th:selected="${sortField == 'ticketCode'}">Ticket Code (Asc)</option>
+                            <option value="title" th:selected="${sortField == 'title'}">Title (Asc)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Run Demonstration</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="tab-bar">
+                    <button type="button" class="tab-btn active" data-panel="panel-oop">1. Java OOP &amp; Flow</button>
+                    <button type="button" class="tab-btn" data-panel="panel-search">2. Linear vs Binary Search</button>
+                    <button type="button" class="tab-btn" data-panel="panel-sort">3. QuickSort</button>
+                    <button type="button" class="tab-btn" data-panel="panel-hash">4. Hash Lookup &amp; DB Index</button>
+                    <button type="button" class="tab-btn" data-panel="panel-state">5. Status State Machine</button>
+                </div>
+
+                <!-- 1. OOP & Request Flow -->
+                <div class="insight-panel" id="panel-oop">
+                    <h3>Java OOP Architecture &amp; Client-Server Request Flow</h3>
+                    <div class="grid-2" style="margin-top:0.85rem;">
+                        <div style="background:var(--surface-soft);padding:1rem;border-radius:10px;border:1px solid var(--border);">
+                            <h4>OOP Concepts Applied in CampusFix</h4>
+                            <ul style="margin:0;padding-left:1.2rem;font-size:0.88rem;color:var(--slate-700);">
+                                <li><strong>Encapsulation:</strong> JPA entities (<code>Complaint</code>, <code>Student</code>, <code>Staff</code>) keep private fields accessed via getters/setters.</li>
+                                <li><strong>Abstraction:</strong> <code>ComplaintRepository</code> &amp; <code>ComplaintService</code> hide SQL/transaction plumbing behind clean Java methods.</li>
+                                <li><strong>Composition:</strong> <code>Student</code> and <code>Staff</code> compose a <code>User</code> authentication entity; <code>Assignment</code> links <code>Complaint</code> &amp; <code>Staff</code>.</li>
+                                <li><strong>Polymorphism:</strong> Spring Security uses the <code>UserDetailsService</code> interface implemented by <code>CustomUserDetailsService</code>.</li>
+                            </ul>
+                        </div>
+                        <div style="background:var(--surface-soft);padding:1rem;border-radius:10px;border:1px solid var(--border);">
+                            <h4>Spring MVC Client-Server Lifecycle</h4>
+                            <ol style="margin:0;padding-left:1.2rem;font-size:0.88rem;color:var(--slate-700);">
+                                <li>Browser sends HTTP POST with CSRF token to <code>DispatcherServlet</code>.</li>
+                                <li><code>SecurityFilterChain</code> verifies session cookie &amp; role (<code>ROLE_STUDENT</code> / <code>ROLE_ADMIN</code>).</li>
+                                <li><code>Controller</code> validates input and invokes <code>@Transactional Service</code>.</li>
+                                <li><code>Spring Data JPA</code> executes prepared SQL via JDBC against MySQL.</li>
+                                <li>Thymeleaf renders server-side HTML or JSON response back to client.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Searching Algorithms -->
+                <div class="insight-panel" id="panel-search" style="display:none;">
+                    <h3>Searching Comparison for Target <code th:text="${insights.targetTicket}">CF</code></h3>
+                    <div class="grid-2" style="margin-top:0.85rem;">
+                        <div style="background:var(--surface-soft);padding:1rem;border-radius:10px;border:1px solid var(--border);">
+                            <h4 th:text="${insights.linearSearch.algorithm}">Linear</h4>
+                            <p style="font-size:0.86rem;">Comparisons taken: <strong th:text="${insights.linearSearch.comparisons}">0</strong></p>
+                            <ul style="margin:0;padding-left:1.2rem;font-size:0.82rem;">
+                                <li th:each="step : ${insights.linearSearch.trace}" th:text="${step}">Step</li>
+                            </ul>
+                        </div>
+                        <div style="background:var(--surface-soft);padding:1rem;border-radius:10px;border:1px solid var(--border);">
+                            <h4 th:text="${insights.binarySearch.algorithm}">Binary</h4>
+                            <p style="font-size:0.86rem;">Probes taken: <strong th:text="${insights.binarySearch.comparisons}">0</strong></p>
+                            <ul style="margin:0;padding-left:1.2rem;font-size:0.82rem;">
+                                <li th:each="step : ${insights.binarySearch.trace}" th:text="${step}">Probe</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Sorting -->
+                <div class="insight-panel" id="panel-sort" style="display:none;">
+                    <h3 th:text="${insights.sortResult.algorithm} + ' on ' + ${insights.sortResult.count} + ' Complaints'">QuickSort</h3>
+                    <p style="font-size:0.88rem;">
+                        Sorted by <code th:text="${insights.sortResult.sortField}">priorityScore</code>:
+                        <strong th:text="${insights.sortResult.comparisons}">0</strong> comparisons,
+                        <strong th:text="${insights.sortResult.swaps}">0</strong> swaps.
+                    </p>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr><th>Ticket Code</th><th>Title</th><th>Building</th><th>Score</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr th:each="r : ${insights.sortResult.sortedRecords}">
+                                    <td><code th:text="${r.ticketCode}">CF</code></td>
+                                    <td th:text="${r.title}">Title</td>
+                                    <td th:text="${r.building}">Building</td>
+                                    <td th:text="${r.priorityScore}">90</td>
+                                    <td th:text="${r.status}">Status</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 4. Hash Lookup & DB Indexing -->
+                <div class="insight-panel" id="panel-hash" style="display:none;">
+                    <h3>Hash-Based Ticket Lookup (<code>M = 7</code> Buckets) &amp; Database Indexing</h3>
+                    <p style="font-size:0.88rem;">
+                        Educational hash table mapping <code>abs(ticketCode.hashCode()) % 7</code>:
+                        <code th:text="${insights.targetTicket}">CF</code> maps to <strong>Bucket #<span th:text="${insights.hashDemo.targetBucket}">0</span></strong>
+                        (<span th:text="${insights.hashDemo.chainChecks}">1</span> chain check).
+                        In MySQL, columns like <code>ticket_code</code>, <code>status</code>, and <code>building</code> have <strong>B+Tree indexes</strong> so <code>WHERE</code> lookups avoid full table scans.
+                    </p>
+                    <div th:each="bucket, stat : ${insights.hashDemo.buckets}" class="hash-bucket"
+                         th:classappend="${stat.index == insights.hashDemo.targetBucket} ? 'highlighted'">
+                        <strong style="min-width:85px;" th:text="'Bucket [' + ${stat.index} + ']'">Bucket [0]</strong>
+                        <span th:if="${#lists.isEmpty(bucket)}" style="color:var(--slate-400);font-size:0.82rem;">NULL</span>
+                        <span th:each="item : ${bucket}" class="badge badge-under_review" th:text="${item.ticketCode}">CF</span>
+                    </div>
+                </div>
+
+                <!-- 5. State Machine -->
+                <div class="insight-panel" id="panel-state" style="display:none;">
+                    <h3>Complaint Status State Transition Machine</h3>
+                    <p style="font-size:0.88rem;">
+                        Enforced inside <code>ComplaintService.isValidTransition()</code> so terminal states (<code>RESOLVED</code>, <code>REJECTED</code>) cannot accidentally revert.
+                    </p>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr><th>Current State</th><th>Allowed Next States</th></tr></thead>
+                            <tbody>
+                                <tr th:each="entry : ${insights.stateTransitions}">
+                                    <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(entry.key)}" th:text="${entry.key}">STATE</span></td>
+                                    <td>
+                                        <span th:each="nxt : ${entry.value}" class="badge badge-submitted" style="margin-right:0.35rem;" th:text="${nxt}">NEXT</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

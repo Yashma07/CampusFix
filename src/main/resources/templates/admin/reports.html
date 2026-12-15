@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Maintenance Reports')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('adm-reports')}"></aside>
+    <div class="workspace-main">
+        <header th:replace="~{fragments/layout :: topbar('Maintenance Summary Reports')}"></header>
+        <div class="content-area">
+            <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+                <div>
+                    <h3 style="margin:0;">Exportable Campus Maintenance Report</h3>
+                    <p style="margin:0;font-size:0.88rem;">Download full complaint dataset as CSV or print summary for campus administration.</p>
+                </div>
+                <div style="display:flex;gap:0.6rem;">
+                    <a th:href="@{/admin/reports/csv}" class="btn btn-primary btn-sm">Download CSV Report</a>
+                    <button type="button" onclick="window.print()" class="btn btn-outline btn-sm">Print Report</button>
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card"><div class="kpi-label">Total Complaints</div><div class="kpi-value" th:text="${metrics.totalComplaints}">0</div></div>
+                <div class="kpi-card"><div class="kpi-label">Pending</div><div class="kpi-value" th:text="${metrics.pendingComplaints}">0</div></div>
+                <div class="kpi-card"><div class="kpi-label">Resolved</div><div class="kpi-value" th:text="${metrics.resolvedComplaints}">0</div></div>
+                <div class="kpi-card"><div class="kpi-label">Avg Resolution</div><div class="kpi-value" th:text="${metrics.avgResolutionHours} + 'h'">0h</div></div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Ticket</th><th>Title</th><th>Category</th><th>Building / Room</th><th>Priority</th><th>Status</th><th>Student</th></tr></thead>
+                    <tbody>
+                        <tr th:each="c : ${complaints}">
+                            <td><code th:text="${c.ticketCode}">CF</code></td>
+                            <td th:text="${c.title}">Title</td>
+                            <td th:text="${c.category.name}">Cat</td>
+                            <td th:text="${c.building} + ' / ' + ${c.roomNumber}">Loc</td>
+                            <td th:text="${c.priority.displayName}">Prio</td>
+                            <td th:text="${c.status.displayName}">Stat</td>
+                            <td th:text="${c.student.user.fullName} + ' (' + ${c.student.usn} + ')'">Student</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Users')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('adm-users')}"></aside>
+    <div class="workspace-main">
+        <header th:replace="~{fragments/layout :: topbar('Manage Students & Maintenance Staff')}"></header>
+        <div class="content-area">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="grid-2" style="align-items:start;margin-bottom:1.5rem;">
+                <div class="card">
+                    <h3 style="margin-bottom:0.85rem;">Add Maintenance Staff Member</h3>
+                    <form th:action="@{/admin/users/staff/create}" method="post">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Full Name *</label>
+                                <input class="form-control" type="text" name="fullName" required placeholder="e.g., Arjun Nair">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Staff Email *</label>
+                                <input class="form-control" type="email" name="email" required placeholder="arjun.staff@campusfix.edu">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Employee Code *</label>
+                                <input class="form-control" type="text" name="employeeCode" required placeholder="STF-104">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Specialization *</label>
+                                <input class="form-control" type="text" name="specialization" required placeholder="HVAC &amp; AC Maintenance">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Department *</label>
+                                <input class="form-control" type="text" name="department" required placeholder="Facilities &amp; Estates">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Temporary Password *</label>
+                                <input class="form-control" type="password" name="password" required minlength="8" placeholder="Min 8 chars">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Staff Member</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom:0.85rem;">Maintenance Staff Directory</h3>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr><th>Name</th><th>Code &amp; Spec</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody>
+                                <tr th:each="st : ${staffList}">
+                                    <td>
+                                        <strong th:text="${st.user.fullName}">Name</strong>
+                                        <div style="font-size:0.76rem;color:var(--slate-500);" th:text="${st.user.email}">Email</div>
+                                    </td>
+                                    <td>
+                                        <code th:text="${st.employeeCode}">Code</code>
+                                        <div style="font-size:0.76rem;" th:text="${st.specialization}">Spec</div>
+                                    </td>
+                                    <td><span class="badge" th:classappend="${st.user.active} ? 'badge-resolved' : 'badge-rejected'" th:text="${st.user.active} ? 'Active' : 'Suspended'">Stat</span></td>
+                                    <td>
+                                        <form th:action="@{'/admin/users/' + ${st.user.id} + '/toggle'}" method="post">
+                                            <button type="submit" class="btn btn-sm" th:classappend="${st.user.active} ? 'btn-danger' : 'btn-teal'"
+                                                    th:text="${st.user.active} ? 'Suspend' : 'Activate'">Toggle</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom:0.85rem;">Registered Students</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Student</th><th>USN</th><th>Department</th><th>Semester</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody>
+                            <tr th:each="stu : ${students}">
+                                <td>
+                                    <strong th:text="${stu.user.fullName}">Name</strong>
+                                    <div style="font-size:0.76rem;color:var(--slate-500);" th:text="${stu.user.email}">Email</div>
+                                </td>
+                                <td><code th:text="${stu.usn}">USN</code></td>
+                                <td th:text="${stu.department}">Dept</td>
+                                <td th:text="${stu.semester}">Sem</td>
+                                <td><span class="badge" th:classappend="${stu.user.active} ? 'badge-resolved' : 'badge-rejected'" th:text="${stu.user.active} ? 'Active' : 'Suspended'">Stat</span></td>
+                                <td>
+                                    <form th:action="@{'/admin/users/' + ${stu.user.id} + '/toggle'}" method="post">
+                                        <button type="submit" class="btn btn-sm" th:classappend="${stu.user.active} ? 'btn-danger' : 'btn-teal'"
+                                                th:text="${stu.user.active} ? 'Suspend' : 'Activate'">Toggle</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Complaint Details')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <div class="workspace-main">
+        <header th:replace="~{fragments/layout :: topbar('Complaint Ticket Details')}"></header>
+        <div class="content-area">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="grid-2" style="align-items:start;">
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+                        <div>
+                            <code style="font-size:0.86rem;font-weight:700;color:var(--blue-600);" th:text="${complaint.ticketCode}">CF-2026-1001</code>
+                            <h1 style="font-size:1.45rem;margin-top:0.2rem;" th:text="${complaint.title}">Title</h1>
+                        </div>
+                        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                            <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(complaint.status.name())}"
+                                  th:text="${complaint.status.displayName}">Status</span>
+                            <span class="badge" th:classappend="'prio-' + ${#strings.toLowerCase(complaint.priority.name())}"
+                                  th:text="${complaint.priority.displayName} + ' (' + ${complaint.priorityScore} + '/100)'">Priority</span>
+                        </div>
+                    </div>
+
+                    <div th:if="${complaint.imagePath != null}" style="margin-bottom:1.15rem;">
+                        <img th:src="@{${complaint.imagePath}}" alt="Complaint attachment"
+                             style="width:100%;max-height:300px;object-fit:cover;border-radius:10px;border:1px solid var(--border);background:#f1f5f9;">
+                    </div>
+
+                    <div class="form-grid" style="margin-bottom:1rem;">
+                        <div style="background:var(--surface-soft);padding:0.75rem;border-radius:8px;border:1px solid var(--border);">
+                            <small style="color:var(--slate-500);font-weight:700;">CATEGORY</small>
+                            <div style="font-weight:600;" th:text="${complaint.category.name}">Category</div>
+                        </div>
+                        <div style="background:var(--surface-soft);padding:0.75rem;border-radius:8px;border:1px solid var(--border);">
+                            <small style="color:var(--slate-500);font-weight:700;">BUILDING &amp; ROOM</small>
+                            <div style="font-weight:600;" th:text="${complaint.building} + ' • ' + ${complaint.roomNumber}">B-204</div>
+                        </div>
+                        <div style="background:var(--surface-soft);padding:0.75rem;border-radius:8px;border:1px solid var(--border);">
+                            <small style="color:var(--slate-500);font-weight:700;">REPORTED BY</small>
+                            <div style="font-weight:600;" th:text="${complaint.student.user.fullName} + ' (' + ${complaint.student.usn} + ')'">Student</div>
+                        </div>
+                        <div style="background:var(--surface-soft);padding:0.75rem;border-radius:8px;border:1px solid var(--border);">
+                            <small style="color:var(--slate-500);font-weight:700;">SUBMITTED ON</small>
+                            <div style="font-weight:600;" th:text="${#temporals.format(complaint.createdAt, 'dd MMM yyyy, HH:mm')}">Date</div>
+                        </div>
+                    </div>
+
+                    <h4>Issue Description</h4>
+                    <p th:text="${complaint.description}">Description</p>
+
+                    <div th:if="${activeAssignment != null}" class="alert alert-info" style="margin-top:1rem;">
+                        <strong>Assigned Staff:</strong>
+                        <span th:text="${activeAssignment.staff.user.fullName} + ' (' + ${activeAssignment.staff.specialization} + ')'">Staff</span>
+                    </div>
+
+                    <div th:if="${complaint.resolutionNotes != null}" class="alert alert-success" style="margin-top:1rem;">
+                        <strong style="display:block;">Resolution Notes:</strong>
+                        <span th:text="${complaint.resolutionNotes}">Notes</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom:1rem;">Audit Trail &amp; Status History</h3>
+                    <div class="timeline">
+                        <div th:each="h : ${history}" class="timeline-item">
+                            <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                                <strong style="font-size:0.9rem;" th:text="${h.newStatus.displayName}">Status</strong>
+                                <small style="color:var(--slate-500);" th:text="${#temporals.format(h.changedAt, 'dd MMM yyyy, HH:mm')}">Time</small>
+                            </div>
+                            <p style="margin:0.2rem 0 0.15rem;font-size:0.86rem;" th:text="${h.remarks}">Remarks</p>
+                            <small style="color:var(--slate-500);" th:text="'By ' + ${h.changedBy.fullName}">Actor</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

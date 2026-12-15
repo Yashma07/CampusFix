@@ -1,0 +1,24 @@
+# Maven & IDE
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Environment variables, local overrides & secrets
+.env
+.env.*
+application-local.properties
+application-secrets.properties
+*.pem
+*.key
+*.p12
+*.jks
+*.bak
+
+# User uploaded images
+uploads/complaints/*
+!uploads/complaints/.gitkeep

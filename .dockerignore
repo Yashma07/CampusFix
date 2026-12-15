@@ -1,0 +1,7 @@
+target/
+uploads/complaints/*
+!uploads/complaints/.gitkeep
+.git/
+.idea/
+.vscode/
+*.log

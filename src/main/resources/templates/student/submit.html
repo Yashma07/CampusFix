@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Submit Complaint')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('stu-submit')}"></aside>
+    <div class="workspace-main">
+        <header th:replace="~{fragments/layout :: topbar('Submit Campus Complaint')}"></header>
+        <div class="content-area">
+            <div class="card" style="max-width:860px;">
+                <h2 style="margin-bottom:0.3rem;">Report a Maintenance or Infrastructure Issue</h2>
+                <p>Priority is automatically calibrated using category severity and safety keywords, and active duplicates are flagged in real time.</p>
+
+                <div th:replace="~{fragments/layout :: flash}"></div>
+
+                <div id="duplicateAlertBox" class="alert alert-warning" style="display:none;"></div>
+
+                <form th:action="@{/student/submit}" method="post" enctype="multipart/form-data" id="complaintSubmitForm">
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label class="form-label" for="title">Complaint Title *</label>
+                            <input class="form-control" type="text" id="title" name="title" required th:value="${titleVal}"
+                                   placeholder="e.g., Overhead projector flickering in Room 204">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="categoryId">Category *</label>
+                            <select class="form-control" id="categoryId" name="categoryId" required>
+                                <option value="">-- Select Category --</option>
+                                <option th:each="cat : ${categories}" th:value="${cat.id}"
+                                        th:text="${cat.name} + ' (Weight ' + ${cat.defaultSeverityWeight} + ')'"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="requestedPriority">Perceived Urgency *</label>
+                            <select class="form-control" id="requestedPriority" name="requestedPriority">
+                                <option th:each="p : ${priorities}" th:value="${p.name()}" th:text="${p.displayName}"
+                                        th:selected="${p.name() == 'MEDIUM'}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="building">Building *</label>
+                            <select class="form-control" id="building" name="building" required>
+                                <option value="">-- Select Building --</option>
+                                <option th:each="b : ${buildings}" th:value="${b}" th:text="${b}"
+                                        th:selected="${b == buildingVal}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="roomNumber">Room / Lab Number *</label>
+                            <input class="form-control" type="text" id="roomNumber" name="roomNumber" required th:value="${roomVal}"
+                                   placeholder="e.g., B-204, LAB-301, LIB-2F">
+                        </div>
+
+                        <div class="form-group full">
+                            <label class="form-label" for="description">Detailed Description *</label>
+                            <textarea class="form-control" id="description" name="description" required th:text="${descVal}"
+                                      placeholder="Describe exact symptoms, equipment label, or safety risk..."></textarea>
+                        </div>
+
+                        <div class="form-group full">
+                            <label class="form-label" for="imageFileInput">Attach Photo Evidence (Optional, JPG/PNG/WEBP/GIF &le; 4MB)</label>
+                            <input class="form-control" type="file" id="imageFileInput" name="imageFile" accept="image/*">
+                            <div id="imagePreviewBox" style="display:none;margin-top:0.65rem;max-width:240px;">
+                                <img src="" alt="Preview" style="border-radius:8px;border:1px solid var(--border);max-height:150px;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;justify-content:flex-end;gap:0.75rem;">
+                        <a th:href="@{/student/dashboard}" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-lg">Submit Complaint</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

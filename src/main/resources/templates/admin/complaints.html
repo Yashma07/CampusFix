@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage All Complaints')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('adm-complaints')}"></aside>
+    <div class="workspace-main">
+        <header th:replace="~{fragments/layout :: topbar('All Campus Complaints & Assignment')}"></header>
+        <div class="content-area">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="card" style="margin-bottom:1.25rem;">
+                <form th:action="@{/admin/complaints}" method="get" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr auto;gap:0.65rem;align-items:end;">
+                    <div>
+                        <label class="form-label">Search</label>
+                        <input class="form-control" type="text" name="q" th:value="${q}" placeholder="Ticket, title, room...">
+                    </div>
+                    <div>
+                        <label class="form-label">Category</label>
+                        <select class="form-control" name="categoryId">
+                            <option value="">All</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${selectedCategoryId == cat.id}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Building</label>
+                        <select class="form-control" name="building">
+                            <option value="">All</option>
+                            <option th:each="b : ${buildings}" th:value="${b}" th:text="${b}" th:selected="${selectedBuilding == b}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Status</label>
+                        <select class="form-control" name="status">
+                            <option value="">All</option>
+                            <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.displayName}" th:selected="${selectedStatus == s}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Priority</label>
+                        <select class="form-control" name="priority">
+                            <option value="">All</option>
+                            <option th:each="p : ${priorities}" th:value="${p.name()}" th:text="${p.displayName}" th:selected="${selectedPriority == p}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Sort</label>
+                        <select class="form-control" name="sort">
+                            <option value="newest" th:selected="${selectedSort == 'newest'}">Newest</option>
+                            <option value="priority" th:selected="${selectedSort == 'priority'}">Highest Priority</option>
+                            <option value="oldest" th:selected="${selectedSort == 'oldest'}">Oldest</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </form>
+            </div>
+
+            <div style="display:grid;gap:1rem;">
+                <div th:each="c : ${complaints}" class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+                        <div>
+                            <a th:href="@{'/complaints/' + ${c.id}}"><code th:text="${c.ticketCode}">CF</code></a>
+                            <strong style="margin-left:0.5rem;font-size:1.05rem;" th:text="${c.title}">Title</strong>
+                            <div style="font-size:0.84rem;color:var(--slate-600);margin-top:0.2rem;"
+                                 th:text="${c.category.name} + ' • ' + ${c.building} + ' (' + ${c.roomNumber} + ') • By ' + ${c.student.user.fullName}">Meta</div>
+                        </div>
+                        <div style="display:flex;gap:0.45rem;align-items:center;">
+                            <span class="badge" th:classappend="'prio-' + ${#strings.toLowerCase(c.priority.name())}" th:text="${c.priority.displayName}">Prio</span>
+                            <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(c.status.name())}" th:text="${c.status.displayName}">Stat</span>
+                            <a th:href="@{'/complaints/' + ${c.id}}" class="btn btn-outline btn-sm">History</a>
+                        </div>
+                    </div>
+
+                    <div th:if="${c.status.name() != 'RESOLVED' and c.status.name() != 'REJECTED'}"
+                         style="display:flex;gap:0.8rem;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:0.85rem;align-items:center;">
+                        <form th:action="@{'/admin/complaints/' + ${c.id} + '/assign'}" method="post" style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+                            <select name="staffId" class="form-control" style="width:210px;" required>
+                                <option value="">Assign Staff...</option>
+                                <option th:each="st : ${staffList}" th:value="${st.id}" th:text="${st.user.fullName} + ' (' + ${st.specialization} + ')'"></option>
+                            </select>
+                            <input type="text" name="notes" class="form-control" style="width:180px;" placeholder="Assignment note...">
+                            <button type="submit" class="btn btn-primary btn-sm">Assign</button>
+                        </form>
+
+                        <form th:action="@{'/admin/complaints/' + ${c.id} + '/priority'}" method="post" style="display:flex;gap:0.4rem;align-items:center;">
+                            <select name="priority" class="form-control" style="width:125px;">
+                                <option th:each="p : ${priorities}" th:value="${p.name()}" th:text="${p.displayName}" th:selected="${c.priority == p}"></option>
+                            </select>
+                            <button type="submit" class="btn btn-outline btn-sm">Set Priority</button>
+                        </form>
+
+                        <form th:action="@{'/admin/complaints/' + ${c.id} + '/status'}" method="post" style="display:flex;gap:0.4rem;align-items:center;">
+                            <select name="newStatus" class="form-control" style="width:145px;">
+                                <option value="UNDER_REVIEW">Under Review</option>
+                                <option value="RESOLVED">Resolved</option>
+                                <option value="REJECTED">Rejected</option>
+                            </select>
+                            <button type="submit" class="btn btn-teal btn-sm">Update Status</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

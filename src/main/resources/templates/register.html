@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Registration')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: publicHeader}"></header>
+
+<div class="container">
+    <div class="auth-box card" style="max-width:600px;">
+        <h1 style="font-size:1.65rem;">Student Registration</h1>
+        <p>Create your CampusFix account to submit and track campus maintenance complaints.</p>
+
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <form th:action="@{/register}" method="post">
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label class="form-label" for="fullName">Full Name *</label>
+                    <input class="form-control" type="text" id="fullName" name="fullName" required th:value="${fullName}" placeholder="e.g., Aarav Sharma">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">College Email *</label>
+                    <input class="form-control" type="email" id="email" name="email" required th:value="${email}" placeholder="name@campusfix.edu">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="usn">Student USN / ID *</label>
+                    <input class="form-control" type="text" id="usn" name="usn" required th:value="${usn}" placeholder="e.g., 1MS23IS014">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="department">Department *</label>
+                    <select class="form-control" id="department" name="department" required>
+                        <option value="Information Science &amp; Engineering">Information Science &amp; Engineering</option>
+                        <option value="Computer Science &amp; Engineering">Computer Science &amp; Engineering</option>
+                        <option value="Electronics &amp; Communication">Electronics &amp; Communication</option>
+                        <option value="Mechanical Engineering">Mechanical Engineering</option>
+                        <option value="Civil Engineering">Civil Engineering</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="semester">Semester *</label>
+                    <input class="form-control" type="number" id="semester" name="semester" min="1" max="8" th:value="${semester ?: 3}">
+                </div>
+                <div class="form-group full">
+                    <label class="form-label" for="phone">Phone (Optional)</label>
+                    <input class="form-control" type="text" id="phone" name="phone" th:value="${phone}" placeholder="10-digit mobile number">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password *</label>
+                    <input class="form-control" type="password" id="password" name="password" required minlength="8" placeholder="Min 8 characters">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">Confirm Password *</label>
+                    <input class="form-control" type="password" id="confirmPassword" name="confirmPassword" required minlength="8" placeholder="Re-enter password">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Create Account</button>
+        </form>
+
+        <p style="text-align:center;margin-top:1.1rem;margin-bottom:0;font-size:0.88rem;">
+            Already registered? <a th:href="@{/login}"><strong>Sign In</strong></a>
+        </p>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

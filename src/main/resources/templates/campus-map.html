@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Campus Map View')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: publicHeader}"></header>
+
+<div class="container" style="padding:2.5rem 1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+        <div>
+            <h1>Campus Building &amp; Room Map</h1>
+            <p style="margin:0;">Visual overview of active maintenance complaints by college block and affected rooms.</p>
+        </div>
+        <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/submit}" class="btn btn-primary">+ Report Issue</a>
+    </div>
+
+    <div class="campus-map-grid">
+        <div th:each="b : ${mapBuildings}" class="building-tile" th:classappend="${b.urgentCount > 0} ? 'urgent'">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                <h3 style="margin:0;font-size:1.05rem;" th:text="${b.buildingName}">Building</h3>
+                <span th:if="${b.urgentCount > 0}" class="badge prio-critical" th:text="${b.urgentCount} + ' High/Critical'">Urgent</span>
+                <span th:if="${b.urgentCount == 0}" class="badge badge-resolved">Clear</span>
+            </div>
+            <div style="display:flex;gap:1rem;font-size:0.86rem;margin-bottom:0.75rem;">
+                <div>Open: <strong th:text="${b.openCount}">0</strong></div>
+                <div>All-Time: <strong th:text="${b.totalCount}">0</strong></div>
+            </div>
+            <div th:if="${#lists.isEmpty(b.activeRooms)}" style="font-size:0.82rem;color:var(--emerald-600);">
+                No pending maintenance rooms.
+            </div>
+            <div th:if="${!#lists.isEmpty(b.activeRooms)}">
+                <small style="display:block;color:var(--slate-500);font-weight:700;margin-bottom:0.3rem;">Active Rooms:</small>
+                <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+                    <span th:each="room : ${b.activeRooms}" class="badge badge-under_review" th:text="${room}">B-204</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

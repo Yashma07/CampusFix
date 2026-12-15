@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Smart Campus Issue Reporting')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: publicHeader}"></header>
+
+<section class="hero-saas">
+    <div class="container" style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:2.5rem;align-items:center;">
+        <div>
+            <span class="badge" style="background:rgba(13,148,136,0.2);color:#5eead4;border:1px solid rgba(94,234,212,0.35);margin-bottom:1rem;">
+                Smart Campus Maintenance SaaS
+            </span>
+            <h1>Report Campus Issues. Track Repairs in Real Time.</h1>
+            <p style="max-width:56ch;margin-bottom:1.75rem;">
+                CampusFix empowers students to flag classroom projectors, Wi-Fi outages, lab equipment faults, and electrical or plumbing hazards with smart priority scoring, duplicate detection, and live staff tracking.
+            </p>
+            <div style="display:flex;gap:0.85rem;flex-wrap:wrap;">
+                <a th:href="@{/register}" sec:authorize="!isAuthenticated()" class="btn btn-teal btn-lg">Report an Issue (Student)</a>
+                <a th:href="@{/login}" sec:authorize="!isAuthenticated()" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.3);">Portal Login</a>
+                <a th:href="@{/student/submit}" sec:authorize="hasRole('STUDENT')" class="btn btn-teal btn-lg">+ Submit New Complaint</a>
+                <a th:href="@{/staff/dashboard}" sec:authorize="hasRole('STAFF')" class="btn btn-teal btn-lg">Open Staff Workspace</a>
+                <a th:href="@{/admin/dashboard}" sec:authorize="hasRole('ADMIN')" class="btn btn-teal btn-lg">Open Admin Console</a>
+                <a th:href="@{/campus-map}" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.3);">Live Campus Map</a>
+            </div>
+        </div>
+
+        <div class="card" style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.14);color:#fff;">
+            <h3 style="color:#fff;margin-bottom:0.8rem;">Live Campus Pulse</h3>
+            <div style="display:grid;gap:0.75rem;">
+                <div style="display:flex;justify-content:space-between;background:rgba(7,13,27,0.65);padding:0.8rem 1rem;border-radius:10px;">
+                    <span>Total Complaints</span>
+                    <strong style="color:#5eead4;font-size:1.15rem;" th:text="${metrics.totalComplaints}">0</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;background:rgba(7,13,27,0.65);padding:0.8rem 1rem;border-radius:10px;">
+                    <span>Active / Pending</span>
+                    <strong style="color:#fbbf24;font-size:1.15rem;" th:text="${metrics.pendingComplaints}">0</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;background:rgba(7,13,27,0.65);padding:0.8rem 1rem;border-radius:10px;">
+                    <span>Resolved Tickets</span>
+                    <strong style="color:#34d399;font-size:1.15rem;" th:text="${metrics.resolvedComplaints}">0</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;background:rgba(7,13,27,0.65);padding:0.8rem 1rem;border-radius:10px;">
+                    <span>Avg Resolution Time</span>
+                    <strong style="color:#93c5fd;font-size:1.15rem;" th:text="${metrics.avgResolutionHours} + ' hrs'">0 hrs</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="padding:3.5rem 0;">
+    <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+            <div>
+                <h2 style="margin-bottom:0.25rem;">Campus Building Status Overview</h2>
+                <p style="margin:0;">Real-time open &amp; high-priority maintenance load across campus blocks.</p>
+            </div>
+            <a th:href="@{/campus-map}" class="btn btn-outline btn-sm">Full Campus Map &rarr;</a>
+        </div>
+
+        <div class="campus-map-grid">
+            <div th:each="b : ${mapBuildings}" class="building-tile" th:classappend="${b.urgentCount > 0} ? 'urgent'">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                    <strong th:text="${b.buildingName}">Block</strong>
+                    <span th:if="${b.urgentCount > 0}" class="badge prio-critical" th:text="${b.urgentCount} + ' Urgent'">0 Urgent</span>
+                    <span th:if="${b.urgentCount == 0}" class="badge badge-resolved">Normal</span>
+                </div>
+                <div style="font-size:0.85rem;color:var(--slate-600);">
+                    Open Tickets: <strong th:text="${b.openCount}">0</strong> / Total: <span th:text="${b.totalCount}">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

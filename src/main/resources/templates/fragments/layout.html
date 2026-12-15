@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' – CampusFix'">CampusFix – Smart Campus Issue Reporting</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<!-- Public Top Header -->
+<header th:fragment="publicHeader" class="public-header">
+    <div class="container public-nav">
+        <a th:href="@{/}" class="brand-logo">
+            <span class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                </svg>
+            </span>
+            <span>Campus<span class="brand-accent">Fix</span></span>
+        </a>
+        <div class="public-links">
+            <a th:href="@{/campus-map}" class="btn btn-outline btn-sm">Campus Map</a>
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/dashboard}" class="btn btn-primary btn-sm">Student Dashboard</a>
+            <a sec:authorize="hasRole('STAFF')" th:href="@{/staff/dashboard}" class="btn btn-primary btn-sm">Staff Workspace</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-primary btn-sm">Admin Console</a>
+            <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-outline btn-sm">Sign In</a>
+            <a sec:authorize="!isAuthenticated()" th:href="@{/register}" class="btn btn-primary btn-sm">Student Register</a>
+        </div>
+    </div>
+</header>
+
+<!-- Dark Navy SaaS Sidebar -->
+<aside th:fragment="sidebar(active)" class="sidebar" id="appSidebar">
+    <a th:href="@{/}" class="brand-logo">
+        <span class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+        </span>
+        <span>Campus<span class="brand-accent">Fix</span></span>
+    </a>
+
+    <ul class="sidebar-nav">
+        <li sec:authorize="hasRole('STUDENT')" class="sidebar-section-label">Student Portal</li>
+        <li sec:authorize="hasRole('STUDENT')">
+            <a th:href="@{/student/dashboard}" th:classappend="${active == 'stu-dash'} ? 'active'">Dashboard</a>
+        </li>
+        <li sec:authorize="hasRole('STUDENT')">
+            <a th:href="@{/student/submit}" th:classappend="${active == 'stu-submit'} ? 'active'">+ Submit Complaint</a>
+        </li>
+        <li sec:authorize="hasRole('STUDENT')">
+            <a th:href="@{/student/complaints}" th:classappend="${active == 'stu-list'} ? 'active'">My Complaints</a>
+        </li>
+
+        <li sec:authorize="hasRole('STAFF')" class="sidebar-section-label">Maintenance Staff</li>
+        <li sec:authorize="hasRole('STAFF')">
+            <a th:href="@{/staff/dashboard}" th:classappend="${active == 'staff-dash'} ? 'active'">Staff Overview</a>
+        </li>
+        <li sec:authorize="hasRole('STAFF')">
+            <a th:href="@{/staff/tasks}" th:classappend="${active == 'staff-tasks'} ? 'active'">Assigned Tasks</a>
+        </li>
+
+        <li sec:authorize="hasRole('ADMIN')" class="sidebar-section-label">Administration</li>
+        <li sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/dashboard}" th:classappend="${active == 'adm-dash'} ? 'active'">Analytics Dashboard</a>
+        </li>
+        <li sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/complaints}" th:classappend="${active == 'adm-complaints'} ? 'active'">All Complaints</a>
+        </li>
+        <li sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/users}" th:classappend="${active == 'adm-users'} ? 'active'">Manage Users</a>
+        </li>
+        <li sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/categories}" th:classappend="${active == 'adm-cats'} ? 'active'">Categories</a>
+        </li>
+        <li sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/reports}" th:classappend="${active == 'adm-reports'} ? 'active'">Reports &amp; CSV</a>
+        </li>
+        <li sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/technical-insights}" th:classappend="${active == 'adm-insights'} ? 'active'">Technical Insights</a>
+        </li>
+
+        <li class="sidebar-section-label">Campus View</li>
+        <li>
+            <a th:href="@{/campus-map}" th:classappend="${active == 'map'} ? 'active'">Campus Map View</a>
+        </li>
+    </ul>
+
+    <div class="sidebar-footer">
+        <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:0.65rem;" sec:authentication="name">user@campusfix.edu</div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-outline btn-sm" style="width:100%;background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">
+                Sign Out
+            </button>
+        </form>
+    </div>
+</aside>
+
+<!-- Workspace Topbar -->
+<header th:fragment="topbar(heading)" class="topbar">
+    <div class="topbar-left">
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle Menu">&#9776;</button>
+        <h2 style="margin:0;font-size:1.15rem;" th:text="${heading}">Dashboard</h2>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+        <span class="badge badge-under_review" sec:authorize="hasRole('STUDENT')">Student</span>
+        <span class="badge badge-in_progress" sec:authorize="hasRole('STAFF')">Maintenance Staff</span>
+        <span class="badge badge-resolved" sec:authorize="hasRole('ADMIN')">Administrator</span>
+    </div>
+</header>
+
+<!-- Flash Banners -->
+<div th:fragment="flash">
+    <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+    <div th:if="${errorMsg}" class="alert alert-error" th:text="${errorMsg}"></div>
+    <div th:if="${infoMsg}" class="alert alert-info" th:text="${infoMsg}"></div>
+</div>
+
+<div th:fragment="scripts">
+    <script th:src="@{/js/app.js}"></script>
+</div>
+</html>

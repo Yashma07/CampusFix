@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('stu-dash')}"></aside>
+    <div class="workspace-main">
+        <header th:replace="~{fragments/layout :: topbar('Student Dashboard')}"></header>
+        <div class="content-area">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+                <div>
+                    <h1 style="font-size:1.45rem;" th:text="'Welcome, ' + ${student.user.fullName}">Welcome</h1>
+                    <p style="margin:0;" th:text="${student.usn} + ' • ' + ${student.department} + ' (Sem ' + ${student.semester} + ')'">Profile</p>
+                </div>
+                <a th:href="@{/student/submit}" class="btn btn-primary">+ Report New Issue</a>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Submitted</div>
+                    <div class="kpi-value" th:text="${totalCount}">0</div>
+                    <div class="kpi-sub">All maintenance tickets</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Active / Pending</div>
+                    <div class="kpi-value" th:text="${pendingCount}">0</div>
+                    <div class="kpi-sub">Under review or in progress</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Resolved</div>
+                    <div class="kpi-value" th:text="${resolvedCount}">0</div>
+                    <div class="kpi-sub">Verified &amp; closed</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Unread Notifications</div>
+                    <div class="kpi-value" th:text="${unreadCount}">0</div>
+                    <div class="kpi-sub">Status updates</div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="align-items:start;">
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                        <h3 style="margin:0;">Recent Complaints</h3>
+                        <a th:href="@{/student/complaints}" class="btn btn-outline btn-sm">View All</a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(recentComplaints)}" style="padding:1rem 0;color:var(--slate-500);">
+                        No complaints submitted yet.
+                    </div>
+                    <div th:if="${!#lists.isEmpty(recentComplaints)}" class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr><th>Ticket</th><th>Issue</th><th>Priority</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr th:each="c : ${recentComplaints}">
+                                    <td><a th:href="@{'/complaints/' + ${c.id}}" th:text="${c.ticketCode}">CF</a></td>
+                                    <td>
+                                        <strong th:text="${c.title}">Title</strong>
+                                        <div style="font-size:0.76rem;color:var(--slate-500);" th:text="${c.building} + ' • ' + ${c.roomNumber}">Loc</div>
+                                    </td>
+                                    <td><span class="badge" th:classappend="'prio-' + ${#strings.toLowerCase(c.priority.name())}" th:text="${c.priority.displayName}">Prio</span></td>
+                                    <td><span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(c.status.name())}" th:text="${c.status.displayName}">Stat</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                        <h3 style="margin:0;">Notifications</h3>
+                        <form th:if="${unreadCount > 0}" th:action="@{/notifications/read}" method="post">
+                            <button type="submit" class="btn btn-outline btn-sm">Mark All Read</button>
+                        </form>
+                    </div>
+                    <div th:if="${#lists.isEmpty(notifications)}" style="color:var(--slate-500);">No notifications yet.</div>
+                    <div style="display:grid;gap:0.7rem;">
+                        <div th:each="n : ${notifications}" style="padding:0.8rem;border-radius:8px;border:1px solid var(--border);"
+                             th:styleappend="${!n.read} ? 'background:var(--blue-50);' : 'background:var(--surface-soft);'">
+                            <div style="display:flex;justify-content:space-between;gap:0.5rem;">
+                                <strong style="font-size:0.86rem;" th:text="${n.title}">Title</strong>
+                                <span th:if="${!n.read}" class="badge badge-under_review">New</span>
+                            </div>
+                            <p style="margin:0.25rem 0 0;font-size:0.83rem;" th:text="${n.message}">Msg</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
